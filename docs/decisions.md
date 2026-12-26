@@ -24,3 +24,10 @@
 - **Dependencies**: added `@tanstack/react-query` (server data goes through TanStack Query per AGENTS) and `framer-motion` (the solved group bars animate in), and used CSS Modules for the board layout classes. No other dependencies were added.
 - **Board UI state**: selection and card order are local `useReducer` state (`useGameBoard`); the server stays the only judge of game state (mistakes, solved groups, guesses). Selection is capped at `GROUP_SIZE` (4) and Submit is enabled only with exactly 4 selected.
 - **Live region**: the message area is `role="status"` with `aria-live="polite"`; it shows the last guess's result (`One away` / `Incorrect`) and any submission error (for example the API's duplicate-guess detail).
+
+## Milestone 5 stats API shape
+
+- **`GET /api/puzzles/{id}/stats/`** returns the puzzle's aggregate over finished games only: `puzzle` (`id`, `date`, `difficulty`), `players`, `wins`, `losses`, `win_rate`, `guess_counts` (guess count -> number of finished games) and `wins_per_guess_count` (guess count -> number of wins; wins take 4 to 7 guesses).
+- **`GET /api/me/stats/`** returns the current player's all-time numbers: `played`, `won`, `win_rate`, `current_streak`, `best_streak`, `wins_per_guess_count`.
+- **Access rule**: the puzzle stats require the requesting player's game on that puzzle to be finished; otherwise the service raises `AccessForbidden`, mapped to 403.
+- **Streaks** are computed over the sorted published puzzle dates; a date that is not a win for the player ends the current streak. When today is unplayed the dates are limited to before today, so today does not end the streak.

@@ -4,6 +4,7 @@ import { lastGuessMessage } from "./useGuessMessages";
 import { useGameBoard } from "./useGameBoard";
 import { useTodayPuzzle } from "./useTodayPuzzle";
 import { useGuessSubmit } from "./useGuessSubmit";
+import { StatsScreen } from "../stats/StatsScreen";
 
 export function TodayGame() {
   const todayQuery = useTodayPuzzle();
@@ -37,15 +38,20 @@ export function TodayGame() {
   };
 
   return (
-    <GameBoard
-      puzzle={puzzle}
-      order={board.order}
-      selected={board.selected}
-      message={message}
-      onToggleCard={board.actions.toggleCard}
-      onClearSelection={board.actions.clearSelection}
-      onShuffle={board.actions.shuffle}
-      onSubmit={handleSubmit}
-    />
+    <>
+      <GameBoard
+        puzzle={puzzle}
+        order={board.order}
+        selected={board.selected}
+        message={message}
+        onToggleCard={board.actions.toggleCard}
+        onClearSelection={board.actions.clearSelection}
+        onShuffle={board.actions.shuffle}
+        onSubmit={handleSubmit}
+      />
+      {puzzle.game.status !== "playing" ? (
+        <StatsScreen puzzleId={puzzle.id} />
+      ) : null}
+    </>
   );
 }
