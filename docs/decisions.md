@@ -18,3 +18,9 @@
 - **CSRF**: `ensure_csrf_cookie` on the GET puzzle views, `csrf_protect` on the guess POST view, because DRF does not enforce CSRF for anonymous requests.
 - **Game state derivation**: `Guess` rows are the single source of truth for past guesses and solved cards; `Game` stores `mistakes`, `status` and `finished_at`. Domain functions in `game/domain.py` take plain values and return plain values, so all rules are unit-testable without a database.
 - **DRF request unwrapping**: DRF passes a `Request` wrapper to views, but player identity and the cookie middleware work on the underlying `HttpRequest`. `get_current_player` unwraps `request._request` (when present) before resolving and caching the player, so the middleware sees it and sets the `player_id` cookie.
+
+## Milestone 4 frontend
+
+- **Dependencies**: added `@tanstack/react-query` (server data goes through TanStack Query per AGENTS) and `framer-motion` (the solved group bars animate in), and used CSS Modules for the board layout classes. No other dependencies were added.
+- **Board UI state**: selection and card order are local `useReducer` state (`useGameBoard`); the server stays the only judge of game state (mistakes, solved groups, guesses). Selection is capped at `GROUP_SIZE` (4) and Submit is enabled only with exactly 4 selected.
+- **Live region**: the message area is `role="status"` with `aria-live="polite"`; it shows the last guess's result (`One away` / `Incorrect`) and any submission error (for example the API's duplicate-guess detail).
