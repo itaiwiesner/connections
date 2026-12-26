@@ -18,6 +18,7 @@ A clone of the Connections word puzzle (16 words, 4 hidden groups of 4, 4 mistak
    ```
 
    Edit `.env` if needed. `DJANGO_SECRET_KEY` and the `POSTGRES_*` values are required.
+   `DJANGO_DEBUG` and `DJANGO_SECURE_COOKIES` control local HTTP vs secure-cookie behavior.
 
 2. Start PostgreSQL (repo root):
 
@@ -86,4 +87,5 @@ docker compose up --build
 - Backend: `http://localhost:8000/api/health/`
 - PostgreSQL: exposed on `${POSTGRES_PORT:-5432}` for local tools
 
-The backend container runs migrations on startup.
+The backend container runs migrations on startup (development scaffold command, not a production server).
+For local HTTP, keep `DJANGO_SECURE_COOKIES=0` (or `DJANGO_DEBUG=1` with the default secure-cookie setting).

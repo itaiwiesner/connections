@@ -15,13 +15,22 @@ def require_env(name: str) -> str:
     return value
 
 
+def env_bool(name: str, *, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None or value == "":
+        return default
+    return value.lower() in {"1", "true", "yes"}
+
+
 SECRET_KEY = require_env("DJANGO_SECRET_KEY")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "").lower() in {"1", "true", "yes"}
+DEBUG = env_bool("DJANGO_DEBUG", default=False)
 
-ALLOWED_HOSTS: list[str] = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"
-).split(",")
+ALLOWED_HOSTS: list[str] = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -64,6 +73,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+statement_timeout_ms = int(os.environ.get("POSTGRES_STATEMENT_TIMEOUT_MS", "30000"))
+idle_in_transaction_timeout_ms = int(
+    os.environ.get("POSTGRES_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS", "60000")
+)
+lock_timeout_ms = int(os.environ.get("POSTGRES_LOCK_TIMEOUT_MS", "0"))
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -72,6 +87,20 @@ DATABASES = {
         "PASSWORD": require_env("POSTGRES_PASSWORD"),
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        "CONN_MAX_AGE": int(os.environ.get("POSTGRES_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": env_bool("POSTGRES_CONN_HEALTH_CHECKS", default=True),
+        "OPTIONS": {
+            "connect_timeout": int(os.environ.get("POSTGRES_CONNECT_TIMEOUT", "5")),
+            "options": (
+                "-c "
+                f"statement_timeout={statement_timeout_ms} "
+                "-c "
+                "idle_in_transaction_session_timeout="
+                f"{idle_in_transaction_timeout_ms} "
+                "-c "
+                f"lock_timeout={lock_timeout_ms}"
+            ),
+        },
     }
 }
 
@@ -113,5 +142,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 SESSION_COOKIE_AGE = 8 * 60 * 60
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_COOKIES = env_bool("DJANGO_SECURE_COOKIES", default=not DEBUG)
+SESSION_COOKIE_SECURE = SECURE_COOKIES
+CSRF_COOKIE_SECURE = SECURE_COOKIES
