@@ -24,6 +24,99 @@ paths:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
           description: ''
+  /api/puzzles/{puzzle_id}/:
+    get:
+      operationId: puzzles_retrieve
+      summary: A published past puzzle and game state
+      parameters:
+      - in: path
+        name: puzzle_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - game
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuzzleStateResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/puzzles/{puzzle_id}/guesses/:
+    post:
+      operationId: puzzles_guesses_create
+      summary: Submit a guess of four cards
+      parameters:
+      - in: path
+        name: puzzle_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - game
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuessRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuessResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/puzzles/today/:
+    get:
+      operationId: puzzles_today_retrieve
+      summary: Today's puzzle and game state
+      tags:
+      - game
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuzzleStateResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/schema/:
     get:
       operationId: schema_retrieve
@@ -172,6 +265,115 @@ paths:
           description: ''
 components:
   schemas:
+    CardResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+      required:
+      - id
+      - text
+    DifficultyEnum:
+      enum:
+      - easy
+      - medium
+      - hard
+      type: string
+      description: |-
+        * `easy` - Easy
+        * `medium` - Medium
+        * `hard` - Hard
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    GameStateResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/GameStateResponseStatusEnum'
+        mistakes:
+          type: integer
+        solved_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupResponse'
+        guesses:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuessRecordResponse'
+        solution:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupResponse'
+          nullable: true
+      required:
+      - guesses
+      - mistakes
+      - solution
+      - solved_groups
+      - status
+    GameStateResponseStatusEnum:
+      enum:
+      - playing
+      - won
+      - lost
+      type: string
+      description: |-
+        * `playing` - Playing
+        * `won` - Won
+        * `lost` - Lost
+    GroupResponse:
+      type: object
+      properties:
+        color_level:
+          type: integer
+        title:
+          type: string
+        card_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - card_ids
+      - color_level
+      - title
+    GuessRecordResponse:
+      type: object
+      properties:
+        card_ids:
+          type: array
+          items:
+            type: integer
+        result:
+          $ref: '#/components/schemas/ResultEnum'
+      required:
+      - card_ids
+      - result
+    GuessRequest:
+      type: object
+      properties:
+        card_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - card_ids
+    GuessResponse:
+      type: object
+      properties:
+        result:
+          $ref: '#/components/schemas/ResultEnum'
+        puzzle:
+          $ref: '#/components/schemas/PuzzleStateResponse'
+      required:
+      - puzzle
+      - result
     HealthResponse:
       type: object
       properties:
@@ -190,6 +392,38 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
+    PuzzleStateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        difficulty:
+          $ref: '#/components/schemas/DifficultyEnum'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardResponse'
+        game:
+          $ref: '#/components/schemas/GameStateResponse'
+      required:
+      - cards
+      - date
+      - difficulty
+      - game
+      - id
+    ResultEnum:
+      enum:
+      - correct
+      - one_away
+      - incorrect
+      type: string
+      description: |-
+        * `correct` - Correct
+        * `one_away` - One Away
+        * `incorrect` - Incorrect
   securitySchemes:
     basicAuth:
       type: http
