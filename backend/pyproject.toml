@@ -21,6 +21,7 @@ dev = [
 DJANGO_SETTINGS_MODULE = "config.settings"
 pythonpath = ["."]
 testpaths = ["."]
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 target-version = "py314"
@@ -30,4 +31,7 @@ line-length = 88
 select = ["E", "F", "I", "UP", "B", "DJ"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["config", "health"]
+known-first-party = ["config", "game", "health", "players"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501", "I001"]
