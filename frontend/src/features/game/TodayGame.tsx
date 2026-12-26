@@ -5,6 +5,7 @@ import { useGameBoard } from "./useGameBoard";
 import { PuzzleLoadError, useTodayPuzzle } from "./useTodayPuzzle";
 import { useGuessSubmit } from "./useGuessSubmit";
 import { StatsScreen } from "../stats/StatsScreen";
+import { ShareResult } from "./ShareResult";
 
 export function TodayGame() {
   const todayQuery = useTodayPuzzle();
@@ -60,7 +61,10 @@ export function TodayGame() {
         onSubmit={handleSubmit}
       />
       {puzzle.game.status !== "playing" ? (
-        <StatsScreen puzzleId={puzzle.id} />
+        <>
+          <ShareResult puzzle={puzzle} />
+          <StatsScreen puzzleId={puzzle.id} />
+        </>
       ) : null}
     </>
   );
