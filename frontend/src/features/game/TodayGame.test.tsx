@@ -64,7 +64,9 @@ const lostPuzzle: ApiPuzzleState = {
 };
 
 function renderTodayGame() {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     <QueryClientProvider client={queryClient}>
       <TodayGame />
@@ -85,13 +87,28 @@ describe("TodayGame", () => {
     vi.clearAllMocks();
   });
 
+  it("shows a no-puzzle message when today has no puzzle", async () => {
+    mockedGet.mockResolvedValue({
+      data: undefined,
+      error: { detail: "There is no puzzle for today." },
+      response: new Response(null, { status: 404 }),
+    } as Awaited<ReturnType<typeof apiClient.GET>>);
+
+    renderTodayGame();
+
+    expect(
+      await screen.findByText("There is no puzzle for today."),
+    ).toBeInTheDocument();
+  });
+
   it("renders the puzzle's word cards without any group data", async () => {
     mockGetWith(playingPuzzle);
 
     renderTodayGame();
 
     expect(await screen.findByText("Word 1")).toBeInTheDocument();
-    expect(screen.getByText("easy puzzle")).toBeInTheDocument();
+    expect(screen.getByText(/Difficulty:/)).toBeInTheDocument();
+    expect(screen.getByText("easy")).toBeInTheDocument();
     expect(screen.queryByText("Group 1")).not.toBeInTheDocument();
   });
 

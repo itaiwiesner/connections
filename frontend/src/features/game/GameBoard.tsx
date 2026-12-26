@@ -10,6 +10,7 @@ type GameBoardProps = {
   order: number[];
   selected: number[];
   message: string | null;
+  shakeKey: number;
   onToggleCard: (cardId: number) => void;
   onClearSelection: () => void;
   onShuffle: () => void;
@@ -21,6 +22,7 @@ export function GameBoard({
   order,
   selected,
   message,
+  shakeKey,
   onToggleCard,
   onClearSelection,
   onShuffle,
@@ -30,70 +32,117 @@ export function GameBoard({
   const groups = puzzle.game.solution ?? puzzle.game.solved_groups;
   const revealedCardIds = new Set(groups.flatMap((group) => group.card_ids));
   const wordCardIds = order.filter((cardId) => !revealedCardIds.has(cardId));
+  const isPlaying = puzzle.game.status === "playing";
 
   return (
-    <section>
-      <p>{puzzle.difficulty} puzzle</p>
-      <div>
-        {Array.from({ length: MAX_MISTAKES }, (_, index) => (
-          <span
-            key={index}
-            aria-hidden="true"
-            style={{
-              width: "0.75rem",
-              height: "0.75rem",
-              borderRadius: "50%",
-              background: index < puzzle.game.mistakes ? "#d54939" : "#ddd",
-            }}
-          />
-        ))}
-      </div>
-      <p role="status" aria-live="polite">
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Connections</h1>
+        <p className={styles.subtitle}>Create four groups of four.</p>
+        <p className={styles.difficulty}>
+          Difficulty: <strong>{puzzle.difficulty}</strong>
+        </p>
+      </header>
+
+      <p
+        className={styles.mistakes}
+        aria-label={`Mistakes: ${puzzle.game.mistakes} of ${MAX_MISTAKES}`}
+      >
+        Mistakes remaining:{" "}
+        <span className={styles.dots}>
+          {Array.from({ length: MAX_MISTAKES }, (_, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              className={
+                index < MAX_MISTAKES - puzzle.game.mistakes
+                  ? styles.dot
+                  : `${styles.dot} ${styles.dotUsed}`
+              }
+            />
+          ))}
+        </span>
+      </p>
+
+      <p role="status" aria-live="polite" className={styles.message}>
         {message}
       </p>
-      <div>
-        <button type="button" onClick={onShuffle}>
-          Shuffle
-        </button>
-        <button
-          type="button"
-          onClick={onClearSelection}
-          disabled={selected.length === 0}
-        >
-          Deselect all
-        </button>
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={selected.length !== 4}
-        >
-          Submit
-        </button>
-      </div>
+
       <div className={styles.board}>
         {groups.map((group) => (
           <motion.div
             key={group.color_level}
             className={styles.bar}
             style={{ backgroundColor: GROUP_COLORS[group.color_level - 1] }}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, scale: 0.9, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
           >
-            <span>{group.title}</span>
+            <p className={styles.barTitle}>{group.title}</p>
+            <p className={styles.barWords}>
+              {group.card_ids
+                .map((cardId) => cardById.get(cardId)?.text ?? "")
+                .join(", ")}
+            </p>
           </motion.div>
         ))}
-        {wordCardIds.map((cardId) => (
-          <button
-            key={cardId}
-            type="button"
-            className={styles.card}
-            aria-pressed={selected.includes(cardId)}
-            onClick={() => onToggleCard(cardId)}
-          >
-            {cardById.get(cardId)?.text}
-          </button>
-        ))}
+
+        <motion.div
+          key={shakeKey}
+          className={styles.cards}
+          animate={shakeKey > 0 ? { x: [0, -8, 8, -6, 6, -3, 3, 0] } : { x: 0 }}
+          transition={{ duration: 0.35 }}
+        >
+          {wordCardIds.map((cardId) => {
+            const text = cardById.get(cardId)?.text ?? "";
+            return (
+              <motion.button
+                key={cardId}
+                type="button"
+                className={styles.card}
+                aria-pressed={selected.includes(cardId)}
+                disabled={!isPlaying}
+                onClick={() => onToggleCard(cardId)}
+                whileTap={isPlaying ? { scale: 0.96 } : undefined}
+                layout
+              >
+                <span
+                  className={styles.cardText}
+                  style={{ fontSize: text.length > 10 ? "0.8rem" : "0.95rem" }}
+                >
+                  {text}
+                </span>
+              </motion.button>
+            );
+          })}
+        </motion.div>
       </div>
-    </section>
+
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={styles.controlButton}
+          onClick={onShuffle}
+          disabled={!isPlaying}
+        >
+          Shuffle
+        </button>
+        <button
+          type="button"
+          className={styles.controlButton}
+          onClick={onClearSelection}
+          disabled={!isPlaying || selected.length === 0}
+        >
+          Deselect all
+        </button>
+        <button
+          type="button"
+          className={`${styles.controlButton} ${styles.submitButton}`}
+          onClick={onSubmit}
+          disabled={!isPlaying || selected.length !== 4}
+        >
+          Submit
+        </button>
+      </div>
+    </main>
   );
 }
