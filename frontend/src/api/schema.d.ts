@@ -24,6 +24,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/puzzles/{puzzle_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A published past puzzle and game state */
+        get: operations["puzzles_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/puzzles/{puzzle_id}/guesses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a guess of four cards */
+        post: operations["puzzles_guesses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/puzzles/today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's puzzle and game state */
+        get: operations["puzzles_today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schema/": {
         parameters: {
             query?: never;
@@ -50,6 +101,50 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CardResponse: {
+            id: number;
+            text: string;
+        };
+        /**
+         * @description * `easy` - Easy
+         *     * `medium` - Medium
+         *     * `hard` - Hard
+         * @enum {string}
+         */
+        DifficultyEnum: "easy" | "medium" | "hard";
+        ErrorResponse: {
+            detail: string;
+        };
+        GameStateResponse: {
+            status: components["schemas"]["GameStateResponseStatusEnum"];
+            mistakes: number;
+            solved_groups: components["schemas"]["GroupResponse"][];
+            guesses: components["schemas"]["GuessRecordResponse"][];
+            solution: components["schemas"]["GroupResponse"][] | null;
+        };
+        /**
+         * @description * `playing` - Playing
+         *     * `won` - Won
+         *     * `lost` - Lost
+         * @enum {string}
+         */
+        GameStateResponseStatusEnum: "playing" | "won" | "lost";
+        GroupResponse: {
+            color_level: number;
+            title: string;
+            card_ids: number[];
+        };
+        GuessRecordResponse: {
+            card_ids: number[];
+            result: components["schemas"]["ResultEnum"];
+        };
+        GuessRequest: {
+            card_ids: number[];
+        };
+        GuessResponse: {
+            result: components["schemas"]["ResultEnum"];
+            puzzle: components["schemas"]["PuzzleStateResponse"];
+        };
         HealthResponse: {
             status: components["schemas"]["HealthStatus"];
             database: components["schemas"]["HealthStatus"];
@@ -60,6 +155,21 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "error";
+        PuzzleStateResponse: {
+            id: number;
+            /** Format: date */
+            date: string;
+            difficulty: components["schemas"]["DifficultyEnum"];
+            cards: components["schemas"]["CardResponse"][];
+            game: components["schemas"]["GameStateResponse"];
+        };
+        /**
+         * @description * `correct` - Correct
+         *     * `one_away` - One Away
+         *     * `incorrect` - Incorrect
+         * @enum {string}
+         */
+        ResultEnum: "correct" | "one_away" | "incorrect";
     };
     responses: never;
     parameters: never;
@@ -92,6 +202,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    puzzles_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                puzzle_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PuzzleStateResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    puzzles_guesses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                puzzle_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuessRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuessRequest"];
+                "multipart/form-data": components["schemas"]["GuessRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuessResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    puzzles_today_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PuzzleStateResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
