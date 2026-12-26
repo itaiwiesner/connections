@@ -11,15 +11,18 @@ from .resolvers import PlayerResolver
 
 
 def get_current_player(request: HttpRequest) -> Player:
-    player = getattr(request, "player", None)
+    # DRF wraps the request; resolve and cache the player on the underlying
+    # HttpRequest so the middleware can set the player cookie.
+    http_request = getattr(request, "_request", request)
+    player = getattr(http_request, "player", None)
     if isinstance(player, Player):
         return player
 
     for dotted_path in settings.PLAYER_RESOLVERS:
         resolver: PlayerResolver = import_string(dotted_path)()
-        player = resolver.resolve(request)
+        player = resolver.resolve(http_request)
         if player is not None:
-            request.player = player
+            http_request.player = player
             return player
 
     raise RuntimeError(
