@@ -32,3 +32,8 @@ Thumbs.db
 # Local data
 *.sqlite3
 postgres-data/
+
+# Tool-specific skill copies (canonical skills live in .agents/skills/)
+.*/skills/
+data/skills/
+!.agents/skills/

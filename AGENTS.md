@@ -13,6 +13,12 @@ Features and scope are in `SPEC.md`. Read it before starting a feature.
 
 Ask before adding any other dependency.
 
+## Skills
+All project skills live in `.agents/skills/` and are committed here as the single source
+of truth. Do not install or keep duplicate skill copies in tool-specific directories
+(e.g. `.claude/skills/`, `.codex/skills/`, `data/skills/`). Adding or updating a skill
+means changing only `.agents/skills/`.
+
 ## Layout
     backend/
       config/            Django settings and root URLs
