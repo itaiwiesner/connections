@@ -41,7 +41,10 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "django.contrib.postgres",
     "health",
+    "players",
+    "game",
 ]
 
 MIDDLEWARE = [
@@ -52,6 +55,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "players.middleware.PlayerCookieMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -146,3 +150,5 @@ SESSION_COOKIE_AGE = 8 * 60 * 60
 SECURE_COOKIES = env_bool("DJANGO_SECURE_COOKIES", default=not DEBUG)
 SESSION_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SECURE = SECURE_COOKIES
+
+PLAYER_RESOLVERS: list[str] = ["players.resolvers.CookiePlayerResolver"]
