@@ -14,4 +14,5 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uv run --no-sync python manage.py migrate && uv run --no-sync python manage.py runserver 0.0.0.0:8000"]
+# Development scaffold command: runs migrations then Django's dev server.
+CMD ["sh", "-c", "uv run --no-sync python manage.py migrate --noinput && uv run --no-sync python manage.py runserver 0.0.0.0:8000"]
