@@ -1,14 +1,10 @@
-import { HealthStatus } from "./features/health/HealthStatus";
-import { useHealth } from "./features/health/useHealth";
+import { TodayGame } from "./features/game/TodayGame";
 
 export function App() {
-  const healthState = useHealth();
-
   return (
-    <main style={{ fontFamily: "sans-serif", margin: "2rem" }}>
+    <main>
       <h1>Connections</h1>
-      <p>Scaffold check: API health</p>
-      <HealthStatus state={healthState} />
+      <TodayGame />
     </main>
   );
 }
