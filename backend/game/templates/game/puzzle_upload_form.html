@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Upload puzzles</h1>
+<p>Upload a JSON file of puzzles. The file must contain a JSON array; without a date a puzzle is saved as a draft.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Upload">
+</form>
+{% endblock %}

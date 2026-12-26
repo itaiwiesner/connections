@@ -1,0 +1,13 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  <li><a href="upload/" class="addlink">Upload puzzles</a></li>
+  {{ block.super }}
+{% endblock %}
+{% block content %}
+  {% if missing_upcoming_dates %}
+    <p class="errornote">
+      Missing puzzles for: {{ missing_upcoming_dates|join:", " }}
+    </p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -31,3 +31,9 @@
 - **`GET /api/me/stats/`** returns the current player's all-time numbers: `played`, `won`, `win_rate`, `current_streak`, `best_streak`, `wins_per_guess_count`.
 - **Access rule**: the puzzle stats require the requesting player's game on that puzzle to be finished; otherwise the service raises `AccessForbidden`, mapped to 403.
 - **Streaks** are computed over the sorted published puzzle dates; a date that is not a win for the player ends the current streak. When today is unplayed the dates are limited to before today, so today does not end the streak.
+
+## Milestone 6 admin and upload
+
+- **Admin** uses Django admin customized with a `PuzzleAdmin`: list filters for draft/upcoming/past and difficulty, read-only for today's and past puzzles (drafts and future puzzles remain editable/deletable), preview page, and a JSON upload view.
+- **Upload** is parsed and validated by `game.importer` (all-or-nothing in a transaction). Each puzzle reports errors by index/field. Dated uploads are published and must pass publish-date rules (tomorrow or later, not taken); dateless uploads are saved as drafts. The `load_puzzles` management command uses the same importer.
+- **Upcoming-puzzle warning** is surfaced both as a Django system check (`game.no_upcoming_puzzle`) and as a changelist banner for the next 7 days.
