@@ -11,6 +11,7 @@ from django.utils import timezone
 from players.models import Player
 
 from .domain import (
+    AccessForbidden,
     DuplicateGuess,
     GameOver,
     GameStatus,
@@ -21,6 +22,7 @@ from .domain import (
     validate_guess,
 )
 from .models import Card, Game, Group, Guess, Puzzle
+from .stats import count_by_guess_count, count_wins_per_guess_count, streak, win_rate
 
 
 @dataclass(frozen=True)
@@ -156,5 +158,81 @@ def _snapshot(puzzle: Puzzle, game: Game, groups: list[Group]) -> PuzzleState:
             solved_groups=solved_groups,
             guesses=guesses,
             solution=group_views if game.status != GameStatus.PLAYING else None,
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class PuzzleStats:
+    puzzle: Puzzle
+    players: int
+    wins: int
+    losses: int
+    win_rate: float
+    guess_counts: dict[int, int]
+    wins_per_guess_count: dict[int, int]
+
+
+@dataclass(frozen=True)
+class PlayerStats:
+    played: int
+    won: int
+    win_rate: float
+    current_streak: int
+    best_streak: int
+    wins_per_guess_count: dict[int, int]
+
+
+def get_finished_games(puzzle: Puzzle) -> list[Game]:
+    return list(
+        Game.objects.filter(puzzle=puzzle, status__in=[GameStatus.WON, GameStatus.LOST])
+    )
+
+
+def get_puzzle_stats(player: Player, puzzle_id: int, *, today: date) -> PuzzleStats:
+    puzzle = _available_puzzle(puzzle_id, today=today)
+    my_game = Game.objects.filter(player=player, puzzle=puzzle).first()
+    if my_game is None or my_game.status == GameStatus.PLAYING:
+        raise AccessForbidden(
+            "Finish your game on this puzzle before viewing its statistics."
+        )
+    games = get_finished_games(puzzle)
+    wins = [game for game in games if game.status == GameStatus.WON]
+    losses = [game for game in games if game.status == GameStatus.LOST]
+    guess_counts = [game.guesses.count() for game in games]
+    return PuzzleStats(
+        puzzle=puzzle,
+        players=len(games),
+        wins=len(wins),
+        losses=len(losses),
+        win_rate=win_rate(len(wins), len(games)),
+        guess_counts=count_by_guess_count(guess_counts),
+        wins_per_guess_count=count_wins_per_guess_count(
+            [game.guesses.count() for game in wins]
+        ),
+    )
+
+
+def get_my_stats(player: Player, *, today: date) -> PlayerStats:
+    games = list(
+        Game.objects.filter(player=player, status__in=[GameStatus.WON, GameStatus.LOST])
+    )
+    wins = [game for game in games if game.status == GameStatus.WON]
+    all_dates = list(
+        Puzzle.objects.filter(is_published=True)
+        .order_by("date")
+        .values_list("date", flat=True)
+    )
+    if not any(game.puzzle.date == today for game in games):
+        all_dates = [puzzle_date for puzzle_date in all_dates if puzzle_date < today]
+    current_streak, best_streak = streak({game.puzzle.date for game in wins}, all_dates)
+    return PlayerStats(
+        played=len(games),
+        won=len(wins),
+        win_rate=win_rate(len(wins), len(games)),
+        current_streak=current_streak,
+        best_streak=best_streak,
+        wins_per_guess_count=count_wins_per_guess_count(
+            [game.guesses.count() for game in wins]
         ),
     )

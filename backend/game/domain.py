@@ -57,6 +57,10 @@ class PuzzleNotFound(GameError):
     """The requested puzzle does not exist or is not available."""
 
 
+class AccessForbidden(GameError):
+    """The requester may not see these statistics yet."""
+
+
 def validate_guess(
     card_ids: object, available_card_ids: Collection[int]
 ) -> tuple[int, ...]:

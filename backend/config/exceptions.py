@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
 from game.domain import (
+    AccessForbidden,
     DuplicateGuess,
     GameOver,
     InvalidGuess,
@@ -18,6 +19,7 @@ ERROR_STATUS_CODES = {
     DuplicateGuess: status.HTTP_409_CONFLICT,
     GameOver: status.HTTP_409_CONFLICT,
     PuzzleNotFound: status.HTTP_404_NOT_FOUND,
+    AccessForbidden: status.HTTP_403_FORBIDDEN,
 }
 
 
