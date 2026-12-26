@@ -50,3 +50,28 @@ class GuessRequestSerializer(serializers.Serializer):
 class GuessResponseSerializer(serializers.Serializer):
     result = serializers.ChoiceField(choices=GUESS_RESULT_CHOICES)
     puzzle = PuzzleStateResponseSerializer()
+
+
+class PuzzleSummarySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    date = serializers.DateField()
+    difficulty = serializers.ChoiceField(choices=DIFFICULTY_CHOICES)
+
+
+class PuzzleStatsResponseSerializer(serializers.Serializer):
+    puzzle = PuzzleSummarySerializer()
+    players = serializers.IntegerField()
+    wins = serializers.IntegerField()
+    losses = serializers.IntegerField()
+    win_rate = serializers.FloatField()
+    guess_counts = serializers.DictField(child=serializers.IntegerField())
+    wins_per_guess_count = serializers.DictField(child=serializers.IntegerField())
+
+
+class PlayerStatsResponseSerializer(serializers.Serializer):
+    played = serializers.IntegerField()
+    won = serializers.IntegerField()
+    win_rate = serializers.FloatField()
+    current_streak = serializers.IntegerField()
+    best_streak = serializers.IntegerField()
+    wins_per_guess_count = serializers.DictField(child=serializers.IntegerField())
