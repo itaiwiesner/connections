@@ -14,12 +14,17 @@ class PuzzleValidationError(Exception):
         super().__init__(str(errors))
 
 
-def validate_publish_date(value: date, *, today: date) -> None:
+def validate_publish_date(
+    value: date, *, today: date, exclude_puzzle_id: int | None = None
+) -> None:
     if value < today + timedelta(days=1):
         raise PuzzleValidationError(
             {"date": ["Published puzzles must be dated tomorrow or later."]}
         )
-    if Puzzle.objects.filter(date=value).exists():
+    taken = Puzzle.objects.filter(date=value)
+    if exclude_puzzle_id is not None:
+        taken = taken.exclude(pk=exclude_puzzle_id)
+    if taken.exists():
         raise PuzzleValidationError({"date": ["This date is already taken."]})
 
 

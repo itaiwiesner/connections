@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Puzzle {{ puzzle }}</h1>
+{% for group in groups %}
+  <h2>{{ group.title }}</h2>
+  <ul>
+    {% for card in group.cards.all %}
+      <li>{{ card.text }}</li>
+    {% endfor %}
+  </ul>
+{% endfor %}
+<a href="../../">Back to the list</a>
+{% endblock %}
