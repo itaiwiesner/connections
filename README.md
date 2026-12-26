@@ -1,6 +1,10 @@
 # Connections
 
-A clone of the Connections word puzzle (16 words, 4 hidden groups of 4, 4 mistakes allowed).
+A clone of the Connections word puzzle: 16 words, 4 hidden groups of 4, 4 mistakes allowed.
+
+- Backend: Django 5.2 + DRF (Python 3.14, uv)
+- Frontend: React 19 + TypeScript (Vite, TanStack Query)
+- Database: PostgreSQL 18 (Docker Compose)
 
 ## Prerequisites
 
@@ -18,7 +22,6 @@ A clone of the Connections word puzzle (16 words, 4 hidden groups of 4, 4 mistak
    ```
 
    Edit `.env` if needed. `DJANGO_SECRET_KEY` and the `POSTGRES_*` values are required.
-   `DJANGO_DEBUG` and `DJANGO_SECURE_COOKIES` control local HTTP vs secure-cookie behavior.
 
 2. Start PostgreSQL (repo root):
 
@@ -32,10 +35,12 @@ A clone of the Connections word puzzle (16 words, 4 hidden groups of 4, 4 mistak
    export UV_ENV_FILE=../.env
    uv sync
    uv run python manage.py migrate
+   uv run python manage.py createsuperuser
+   uv run python manage.py seed_puzzles
    uv run python manage.py runserver
    ```
 
-   The API health check is at `http://localhost:8000/api/health/`.
+   The API is at `http://localhost:8000/api/` (health: `/api/health/`, today's puzzle: `/api/puzzles/today/`).
 
 4. Install and run the frontend (`frontend/`):
 
@@ -44,7 +49,19 @@ A clone of the Connections word puzzle (16 words, 4 hidden groups of 4, 4 mistak
    pnpm dev
    ```
 
-   The Vite dev server proxies `/api` to Django.
+   Open `http://localhost:5173`. The Vite dev server proxies `/api` to Django.
+
+## Admin
+
+The Django admin is at `http://localhost:8000/admin/` (staff login). It supports puzzle scheduling (draft/upcoming/past), preview, JSON upload, and warns about upcoming days with no puzzle.
+
+Load puzzles from a JSON file (all or nothing):
+
+```sh
+cd backend
+export UV_ENV_FILE=../.env
+uv run python manage.py load_puzzles path/to/puzzles.json
+```
 
 ## Checks
 
@@ -84,8 +101,7 @@ docker compose up --build
 ```
 
 - Frontend: `http://localhost:5173` (nginx serves the built app and proxies `/api` to the backend)
-- Backend: `http://localhost:8000/api/health/`
+- Backend: `http://localhost:8000`
 - PostgreSQL: exposed on `${POSTGRES_PORT:-5432}` for local tools
 
-The backend container runs migrations on startup (development scaffold command, not a production server).
-For local HTTP, keep `DJANGO_SECURE_COOKIES=0` (or `DJANGO_DEBUG=1` with the default secure-cookie setting).
+The backend container runs migrations on startup. For local HTTP, keep `DJANGO_SECURE_COOKIES=0` (or `DJANGO_DEBUG=1` with the default secure-cookie setting).

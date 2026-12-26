@@ -16,6 +16,7 @@ export function useGuessSubmit() {
         throw new Error(result.error.detail ?? "Guess failed");
       }
       await queryClient.invalidateQueries({ queryKey: ["today-puzzle"] });
+      return result.data;
     },
     [queryClient],
   );
