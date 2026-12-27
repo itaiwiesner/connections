@@ -65,7 +65,8 @@ date are published.
 - README with setup steps
 
 ## Polish (after core works)
-- Animations: bounce on submit, shake on mistake, move solved cards to the top
+- Interactions match the familiar Connections feel (no NYT branding/assets): mouse click toggles selection, selected cards are clearly highlighted, deselect/shuffle/submit buttons behave like the original game.
+- Animations: selected cards bounce up on submit; a wrong or one-away guess shakes the selected row; a correct group collapses/moves to the top as a solved color bar; card reordering/shuffle feels smooth.
 - Long words shrink to fit their card
 
 ## Bonuses, in order of value for effort

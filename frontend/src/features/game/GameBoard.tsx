@@ -5,12 +5,14 @@ import type { ApiPuzzleState } from "./types";
 const MAX_MISTAKES = 4;
 const GROUP_COLORS = ["#f4d03f", "#2ecc71", "#3498db", "#9b59b6"];
 
+type Feedback = "idle" | "submitting" | "shake" | "correct";
+
 type GameBoardProps = {
   puzzle: ApiPuzzleState;
   order: number[];
   selected: number[];
   message: string | null;
-  shakeKey: number;
+  feedback: Feedback;
   onToggleCard: (cardId: number) => void;
   onClearSelection: () => void;
   onShuffle: () => void;
@@ -22,7 +24,7 @@ export function GameBoard({
   order,
   selected,
   message,
-  shakeKey,
+  feedback,
   onToggleCard,
   onClearSelection,
   onShuffle,
@@ -33,12 +35,14 @@ export function GameBoard({
   const revealedCardIds = new Set(groups.flatMap((group) => group.card_ids));
   const wordCardIds = order.filter((cardId) => !revealedCardIds.has(cardId));
   const isPlaying = puzzle.game.status === "playing";
+  const canSubmit =
+    isPlaying && selected.length === 4 && feedback !== "submitting";
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>Connections</h1>
-        <p className={styles.subtitle}>Create four groups of four.</p>
+        <p className={styles.subtitle}>Create four groups of four!</p>
         <p className={styles.difficulty}>
           Difficulty: <strong>{puzzle.difficulty}</strong>
         </p>
@@ -46,7 +50,7 @@ export function GameBoard({
 
       <p
         className={styles.mistakes}
-        aria-label={`Mistakes: ${puzzle.game.mistakes} of ${MAX_MISTAKES}`}
+        aria-label={`Mistakes remaining: ${MAX_MISTAKES - puzzle.game.mistakes} of ${MAX_MISTAKES}`}
       >
         Mistakes remaining:{" "}
         <span className={styles.dots}>
@@ -74,8 +78,9 @@ export function GameBoard({
             key={group.color_level}
             className={styles.bar}
             style={{ backgroundColor: GROUP_COLORS[group.color_level - 1] }}
-            initial={{ opacity: 0, scale: 0.9, y: -8 }}
+            initial={{ opacity: 0, scale: 0.9, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
           >
             <p className={styles.barTitle}>{group.title}</p>
             <p className={styles.barWords}>
@@ -86,24 +91,43 @@ export function GameBoard({
           </motion.div>
         ))}
 
-        <motion.div
-          key={shakeKey}
-          className={styles.cards}
-          animate={shakeKey > 0 ? { x: [0, -8, 8, -6, 6, -3, 3, 0] } : { x: 0 }}
-          transition={{ duration: 0.35 }}
-        >
+        <motion.div className={styles.cards} layout>
           {wordCardIds.map((cardId) => {
             const text = cardById.get(cardId)?.text ?? "";
+            const isSelected = selected.includes(cardId);
+            const selectedIndex = selected.indexOf(cardId);
+            const shouldShake = feedback === "shake" && isSelected;
+            const shouldBounce = feedback === "submitting" && isSelected;
+
             return (
               <motion.button
                 key={cardId}
+                layout
                 type="button"
                 className={styles.card}
-                aria-pressed={selected.includes(cardId)}
-                disabled={!isPlaying}
+                aria-pressed={isSelected}
+                disabled={!isPlaying || feedback === "submitting"}
                 onClick={() => onToggleCard(cardId)}
-                whileTap={isPlaying ? { scale: 0.96 } : undefined}
-                layout
+                whileHover={
+                  isPlaying && feedback === "idle" ? { scale: 1.02 } : undefined
+                }
+                whileTap={isPlaying ? { scale: 0.97 } : undefined}
+                animate={
+                  shouldBounce
+                    ? {
+                        y: [0, -10, 0],
+                        transition: {
+                          duration: 0.35,
+                          delay: selectedIndex * 0.03,
+                        },
+                      }
+                    : shouldShake
+                      ? {
+                          x: [0, -8, 8, -6, 6, -3, 3, 0],
+                          transition: { duration: 0.4 },
+                        }
+                      : { x: 0, y: 0 }
+                }
               >
                 <span
                   className={styles.cardText}
@@ -122,7 +146,7 @@ export function GameBoard({
           type="button"
           className={styles.controlButton}
           onClick={onShuffle}
-          disabled={!isPlaying}
+          disabled={!isPlaying || feedback === "submitting"}
         >
           Shuffle
         </button>
@@ -130,7 +154,9 @@ export function GameBoard({
           type="button"
           className={styles.controlButton}
           onClick={onClearSelection}
-          disabled={!isPlaying || selected.length === 0}
+          disabled={
+            !isPlaying || selected.length === 0 || feedback === "submitting"
+          }
         >
           Deselect all
         </button>
@@ -138,7 +164,7 @@ export function GameBoard({
           type="button"
           className={`${styles.controlButton} ${styles.submitButton}`}
           onClick={onSubmit}
-          disabled={!isPlaying || selected.length !== 4}
+          disabled={!canSubmit}
         >
           Submit
         </button>

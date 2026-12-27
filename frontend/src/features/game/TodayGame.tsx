@@ -7,20 +7,34 @@ import { useGuessSubmit } from "./useGuessSubmit";
 import { StatsScreen } from "../stats/StatsScreen";
 import { ShareResult } from "./ShareResult";
 
+type Feedback = "idle" | "submitting" | "shake" | "correct";
+
 export function TodayGame() {
   const todayQuery = useTodayPuzzle();
   const puzzle = todayQuery.data;
   const [submissionMessage, setSubmissionMessage] = useState<string | null>(
     null,
   );
-  const [shakeKey, setShakeKey] = useState(0);
+  const [feedback, setFeedback] = useState<Feedback>("idle");
 
   const allCardIds = puzzle ? puzzle.cards.map((card) => card.id) : [];
   const board = useGameBoard(allCardIds);
   const submitGuess = useGuessSubmit();
 
   if (todayQuery.isLoading) {
-    return <p role="status">Loading puzzle...</p>;
+    return (
+      <main
+        style={{
+          maxWidth: "40rem",
+          margin: "0 auto",
+          padding: "1rem",
+          fontFamily: "system-ui, sans-serif",
+        }}
+      >
+        <h1>Connections</h1>
+        <p role="status">Loading puzzle...</p>
+      </main>
+    );
   }
   if (todayQuery.error || puzzle === undefined) {
     const message =
@@ -28,19 +42,38 @@ export function TodayGame() {
       todayQuery.error.status === 404
         ? todayQuery.error.message
         : "Failed to load today's puzzle.";
-    return <p role="alert">{message}</p>;
+    return (
+      <main
+        style={{
+          maxWidth: "40rem",
+          margin: "0 auto",
+          padding: "1rem",
+          fontFamily: "system-ui, sans-serif",
+        }}
+      >
+        <h1>Connections</h1>
+        <p role="alert">{message}</p>
+      </main>
+    );
   }
 
   const message = submissionMessage ?? lastGuessMessage(puzzle.game.guesses);
 
   const handleSubmit = async () => {
+    setFeedback("submitting");
+    await new Promise((resolve) => window.setTimeout(resolve, 180));
     try {
       const result = await submitGuess(puzzle, board.selected);
       setSubmissionMessage(null);
-      if (result.result !== "correct") {
-        setShakeKey((key) => key + 1);
+      if (result.result === "correct") {
+        setFeedback("correct");
+        board.actions.clearSelection();
+      } else {
+        setFeedback("shake");
       }
+      window.setTimeout(() => setFeedback("idle"), 450);
     } catch (cause) {
+      setFeedback("idle");
       setSubmissionMessage(
         cause instanceof Error ? cause.message : "Guess failed",
       );
@@ -54,7 +87,7 @@ export function TodayGame() {
         order={board.order}
         selected={board.selected}
         message={message}
-        shakeKey={shakeKey}
+        feedback={feedback}
         onToggleCard={board.actions.toggleCard}
         onClearSelection={board.actions.clearSelection}
         onShuffle={board.actions.shuffle}

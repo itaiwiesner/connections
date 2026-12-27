@@ -115,10 +115,16 @@
   justify-content: center;
   text-align: center;
   overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 120ms ease;
 }
 
-.card:hover:not(:disabled) {
-  filter: brightness(0.97);
+.card:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: #e5e5dc;
 }
 
 .card:focus-visible,
