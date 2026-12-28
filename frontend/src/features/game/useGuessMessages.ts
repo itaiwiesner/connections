@@ -9,7 +9,7 @@ export function lastGuessMessage(guesses: ApiGuess[]): string | null {
     case "correct":
       return null;
     case "one_away":
-      return "One away";
+      return "One away...";
     case "incorrect":
       return "Incorrect";
   }

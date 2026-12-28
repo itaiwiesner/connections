@@ -37,3 +37,9 @@
 - **Admin** uses Django admin customized with a `PuzzleAdmin`: list filters for draft/upcoming/past and difficulty, read-only for today's and past puzzles (drafts and future puzzles remain editable/deletable), preview page, and a JSON upload view.
 - **Upload** is parsed and validated by `game.importer` (all-or-nothing in a transaction). Each puzzle reports errors by index/field. Dated uploads are published and must pass publish-date rules (tomorrow or later, not taken); dateless uploads are saved as drafts. The `load_puzzles` management command uses the same importer.
 - **Upcoming-puzzle warning** is surfaced both as a Django system check (`game.no_upcoming_puzzle`) and as a changelist banner for the next 7 days.
+
+## UX polish and component structure
+
+- Gameplay feedback (submit bounce, shake on wrong/one-away, solved-row reveal, smooth shuffle/layout) is client-only UI state; the server remains the only judge of guesses and game state.
+- The game UI is split into small components (`GameBoard` shell + `CardGrid`, `WordCard`, `SolvedGroupRow`, `MistakesRemaining`, `StatusMessage`, `GameControls`, `ResultsPanel`) with shared constants/types to avoid duplicated magic values.
+- Visual styling/animation is original (no NYT branding/assets/text copied).
