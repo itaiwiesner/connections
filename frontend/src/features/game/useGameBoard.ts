@@ -1,4 +1,5 @@
 import { useReducer } from "react";
+import { GROUP_SIZE } from "./constants";
 
 export type GameBoardState = {
   /** Card ids currently selected; at most GROUP_SIZE (4). */
@@ -9,8 +10,6 @@ export type GameBoardState = {
 
 export type GameBoardAction =
   { type: "toggle"; cardId: number } | { type: "clear" } | { type: "shuffle" };
-
-const GROUP_SIZE = 4;
 
 function toggleCard(state: GameBoardState, cardId: number): GameBoardState {
   if (state.selected.includes(cardId)) {

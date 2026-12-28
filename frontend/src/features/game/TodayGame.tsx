@@ -4,10 +4,9 @@ import { lastGuessMessage } from "./useGuessMessages";
 import { useGameBoard } from "./useGameBoard";
 import { PuzzleLoadError, useTodayPuzzle } from "./useTodayPuzzle";
 import { useGuessSubmit } from "./useGuessSubmit";
-import { StatsScreen } from "../stats/StatsScreen";
-import { ShareResult } from "./ShareResult";
-
-type Feedback = "idle" | "submitting" | "shake" | "correct";
+import { ResultsPanel } from "./components/ResultsPanel";
+import { FEEDBACK_MS } from "./constants";
+import type { Feedback } from "./types";
 
 export function TodayGame() {
   const todayQuery = useTodayPuzzle();
@@ -36,6 +35,7 @@ export function TodayGame() {
       </main>
     );
   }
+
   if (todayQuery.error || puzzle === undefined) {
     const message =
       todayQuery.error instanceof PuzzleLoadError &&
@@ -59,9 +59,13 @@ export function TodayGame() {
 
   const message = submissionMessage ?? lastGuessMessage(puzzle.game.guesses);
 
+  const clearTransientMessage = () => setSubmissionMessage(null);
+
   const handleSubmit = async () => {
     setFeedback("submitting");
-    await new Promise((resolve) => window.setTimeout(resolve, 180));
+    await new Promise((resolve) =>
+      window.setTimeout(resolve, FEEDBACK_MS.submitBounce),
+    );
     try {
       const result = await submitGuess(puzzle, board.selected);
       setSubmissionMessage(null);
@@ -71,7 +75,7 @@ export function TodayGame() {
       } else {
         setFeedback("shake");
       }
-      window.setTimeout(() => setFeedback("idle"), 450);
+      window.setTimeout(() => setFeedback("idle"), FEEDBACK_MS.settle);
     } catch (cause) {
       setFeedback("idle");
       setSubmissionMessage(
@@ -88,16 +92,22 @@ export function TodayGame() {
         selected={board.selected}
         message={message}
         feedback={feedback}
-        onToggleCard={board.actions.toggleCard}
-        onClearSelection={board.actions.clearSelection}
-        onShuffle={board.actions.shuffle}
+        onToggleCard={(cardId) => {
+          clearTransientMessage();
+          board.actions.toggleCard(cardId);
+        }}
+        onClearSelection={() => {
+          clearTransientMessage();
+          board.actions.clearSelection();
+        }}
+        onShuffle={() => {
+          clearTransientMessage();
+          board.actions.shuffle();
+        }}
         onSubmit={handleSubmit}
       />
       {puzzle.game.status !== "playing" ? (
-        <>
-          <ShareResult puzzle={puzzle} />
-          <StatsScreen puzzleId={puzzle.id} />
-        </>
+        <ResultsPanel puzzle={puzzle} />
       ) : null}
     </>
   );

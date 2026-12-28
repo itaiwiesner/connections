@@ -174,7 +174,7 @@ describe("TodayGame", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-    expect(await screen.findByText("One away")).toBeInTheDocument();
+    expect(await screen.findByText("One away...")).toBeInTheDocument();
     expect(mockedPost).toHaveBeenCalledWith(
       "/api/puzzles/{puzzle_id}/guesses/",
       {
