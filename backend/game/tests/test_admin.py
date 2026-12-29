@@ -21,6 +21,18 @@ def test_check_warns_about_upcoming_days_without_puzzle(db) -> None:
     assert any("No puzzle for" in str(message) for message in messages)
 
 
+def test_check_skips_database_errors(monkeypatch) -> None:
+    from django.db import ProgrammingError
+
+    from game import checks as game_checks
+
+    def fail(*args, **kwargs):
+        raise ProgrammingError('relation "game_puzzle" does not exist')
+
+    monkeypatch.setattr(game_checks.Puzzle.objects, "filter", fail)
+    assert game_checks.check_upcoming_days_without_puzzle() == []
+
+
 def test_today_puzzle_is_read_only_in_the_admin(admin_client: Client) -> None:
     today = today_in_jerusalem()
     puzzle = Puzzle.objects.create(date=today, is_published=True, difficulty="easy")
