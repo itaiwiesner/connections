@@ -100,6 +100,8 @@ With `.env` present (see setup step 1), you can run the full stack:
 docker compose up --build
 ```
 
+On startup the backend container runs migrations and `seed_puzzles`, which loads original puzzles for today and the previous seven days (skipping dates that already have a puzzle). Publish upcoming dates through the admin to clear the missing-puzzle warnings.
+
 - Frontend: `http://localhost:5173` (nginx serves the built app and proxies `/api` to the backend)
 - Backend: `http://localhost:8000`
 - PostgreSQL: exposed on `${POSTGRES_PORT:-5432}` for local tools
